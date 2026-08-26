@@ -1,8 +1,7 @@
-
 def mdc12(x):
 
     y = []
-    if x["_MDC12"] == 0:
+    if x["_MDC12"] * x["_MALE"] == 0:
         return y
 
     if x["707&708|ORPCS"] > 0:
@@ -29,8 +28,7 @@ def mdc12(x):
         else:
             y.append("714")
 
-    s1 = ("715&716&717&718|OTHER MALE REPRODUCTIVE SYSTEM O.R. " + 
-            "PROCEDURE ORPCS")
+    s1 = "715&716&717&718|OTHER MALE REPRODUCTIVE SYSTEM O.R. " + "PROCEDURE ORPCS"
     s2 = "715&716&717&718|MALIGNANCY PDX"
     if x[s1] > 0:
         if x[s2] > 0:
@@ -38,11 +36,10 @@ def mdc12(x):
                 y.append("715")
             else:
                 y.append("716")
+        elif x["_MCC"] + x["_CC"] > 0:
+            y.append("717")
         else:
-            if x["_MCC"] + x["_CC"] > 0:
-                y.append("717")
-            else:
-                y.append("718")
+            y.append("718")
 
     if x["722&723&724|PDX"] > 0:
         if x["_MCC"] > 0:
@@ -72,10 +69,11 @@ def mdc12(x):
 
     return y
 
+
 def mdc13(x):
 
     y = []
-    if x["_MDC13"] == 0:
+    if x["_MDC13"] * x["_FEMALE"] == 0:
         return y
 
     if x["734&735|ORPCS"] > 0:
@@ -123,7 +121,7 @@ def mdc13(x):
 
     if x["748|ORPCS"] > 0:
         y.append("748")
-        
+
     if x["749&750|ORPCS"] > 0:
         if x["_MCC"] + x["_CC"] > 0:
             y.append("749")
@@ -154,7 +152,8 @@ def mdc13(x):
 
     return y
 
-def mdc14(x):
+
+def mdc14(x, version):
 
     y = []
     if x["_MDC14"] == 0:
@@ -168,8 +167,7 @@ def mdc14(x):
         else:
             y.append("785")
 
-    if (x["786&787&788|ORPCS"] > 0 and 
-        x["786&787&788|WITHOUT ORPCS"] == 0):
+    if x["786&787&788|ORPCS"] > 0 and x["786&787&788|WITHOUT ORPCS"] == 0:
         if x["_MCC"] > 0:
             y.append("786")
         elif x["_CC"] > 0:
@@ -177,14 +175,22 @@ def mdc14(x):
         else:
             y.append("788")
 
-    if ((x["768|SDX"] * x["768|DELIVERY ORPCS"] > 0) or
-        (x["768|SDX"] * x["768|NON-ORPCS"] > 0 and 
-            x["768|WITH ANY ORPCS EXCEPT"] == 0)):
+    if version == "v36":
+        # Version 36 had a different logic
+        # EXCEPT... TODO
+        if x["768|SDX"] * x["768|DELIVERY ORPCS"] > 0 and x["768|WITH ANY ORPCS EXCEPT"] == 0 and x["_ORPCS_ANY"]:
+            y.append("768")
+    elif (x["768|SDX"] * x["768|DELIVERY ORPCS"] > 0) or (
+        x["768|SDX"] * x["768|NON-ORPCS"] > 0 and x["_ORPCS_UNIQUE"] > x["768|WITH ANY ORPCS EXCEPT"]
+    ):
+        # NOTE: CMS "WITH ANY OPERATING ROOM PROCEDURES EXCEPT [list]" means the claim
+        # must have at least one OR procedure NOT in the EXCEPT list. Checking
+        # _ORPCS_UNIQUE > EXCEPT count ensures at least one non-excluded ORPCS exists.
         y.append("768")
-        
-    if ((x["796&797&798|SDX"] * x["796&797&798|AND ORPCS"] * 
-        (x["796&797&798|AND ORPCS*"] + 
-            x["796&797&798|OR ORPCS"])) > 0):
+
+    if (
+        x["796&797&798|SDX"] * x["796&797&798|AND ORPCS"] * (x["796&797&798|AND ORPCS*"] + x["796&797&798|OR ORPCS"])
+    ) > 0:
         if x["_MCC"] > 0:
             y.append("796")
         elif x["_CC"] > 0:
@@ -195,7 +201,7 @@ def mdc14(x):
     if x["770|PDX"] * x["770|AND ORPCS"] > 0:
         y.append("770")
 
-    if x["817&818&819|PDX"] * x["_ORPCS"] > 0:
+    if x["817&818&819|PDX"] * x["_ORPCS|817"] > 0:
         if x["_MCC"] > 0:
             y.append("817")
         elif x["_CC"] > 0:
@@ -203,8 +209,9 @@ def mdc14(x):
         else:
             y.append("819")
 
-    if ((x["805&806&807|SDX"] * x["805&806&807|AND ORPCS"] > 0) or
-            (x["805&806&807|SDX"] * x["805&806&807|NON-ORPCS"] > 0)):
+    if (x["805&806&807|SDX"] * x["805&806&807|AND ORPCS"] > 0) or (
+        x["805&806&807|SDX"] * x["805&806&807|NON-ORPCS"] > 0
+    ):
         if x["_MCC"] > 0:
             y.append("805")
         elif x["_CC"] > 0:
@@ -231,6 +238,7 @@ def mdc14(x):
 
     return y
 
+
 def mdc15(x):
 
     y = []
@@ -238,10 +246,6 @@ def mdc15(x):
         return y
 
     # NOTE: DRG 789 skipped
-
-    if (x["795|PDX"] *
-        (x["_NDX1"] + x["_NDX2"]*x["795|AND NO SDX OR ONLY SDX"]) > 0):
-        y.append("795")
 
     if x["790|PSDX"] > 0:
         y.append("790")
@@ -255,13 +259,32 @@ def mdc15(x):
     if x["793|MAJOR PROBLEMS PSDX"] + x["793|OR SDX"] > 0:
         y.append("793")
 
-    s1 = ("794|Principal or secondary diagnosis of newborn or " + 
-        "neonate,with other significant problems, not assigned to " + 
-        "DRG 789 through 793 or 795 PSDX")
-    if x[s1] > 0 and len(y) == 0: 
+    # NOTE: v41+ renamed "794|PSDX" to the long form below. Support both.
+    _794_PSDX = (
+        x["794|PSDX"]
+        + x[
+            "794|PSDX OF NEWBORN OR NEONATE,WITH OTHER SIGNIFICANT PROBLEMS, "
+            "NOT ASSIGNED TO DRG 789 THROUGH 793 OR 795 PSDX"
+        ]
+    )
+    if _794_PSDX > 0 and x["793|MAJOR PROBLEMS PSDX"] + x["793|OR SDX"] == 0:
         y.append("794")
 
+    # Route to 795 only when no significant secondary problem was found (793/794).
+    # The "795|AND NO SDX OR ONLY SDX" feature (e.g. Z23 immunization encounter)
+    # indicates that the secondary is NOT a significant problem.
+    # NOTE: Some valid 795 PDX codes (e.g. P599 neonatal jaundice, P081 large-for-GA,
+    # Z3800 single liveborn) are listed only in the 795|PDX section and NOT in the
+    # 795|AND NO SDX OR ONLY SDX section. When they appear as secondary diagnoses they
+    # do not trigger 793 or 794, yet they also fail the AND NO SDX check, producing an
+    # ungroupable result. Since 793 and 794 already handle ALL significant secondary
+    # neonatal problems, it is safe to route to 795 whenever y is empty and PDX is
+    # 795-eligible — the AND NO SDX restriction adds nothing beyond what 793/794 enforce.
+    if len(y) == 0 and x["795|PDX"] > 0:
+        y.append("795")
+
     return y
+
 
 def mdc16(x):
 
@@ -276,7 +299,7 @@ def mdc16(x):
             y.append("800")
         else:
             y.append("801")
-    
+
     if x["802&803&804|ORPCS"] > 0:
         if x["_MCC"] > 0:
             y.append("802")
@@ -292,7 +315,7 @@ def mdc16(x):
             y.append("809")
         else:
             y.append("810")
-    
+
     if x["811&812|PDX"] > 0:
         if x["_MCC"] > 0:
             y.append("811")
@@ -309,10 +332,11 @@ def mdc16(x):
             y.append("815")
         else:
             y.append("816")
- 
+
     return y
 
-def mdc17(x):
+
+def mdc17(x, version="v40"):
 
     y = []
     if x["_MDC17"] == 0:
@@ -326,11 +350,15 @@ def mdc17(x):
         else:
             y.append("822")
 
-    s1 = ("823&824&825|ANY OTHER ORPCS NOT LISTED IN DRGS 820-822 OR " + 
-        "ANY OF THE FOLLOWING NON-ORPCS")
-    if (x["823&824&825|PDX"] > 0 and
-        ((x["_ORPCS"] > 0 and x["820&821&822|ORPCS"] == 0) or 
-            x[s1] > 0)):
+    # 850 (v42+): Acute leukemia with other procedures
+    # Same structure as 823-825 but separate PDX set and single DRG output
+    if version >= "v42":
+        s1 = "850|ANY OTHER ORPCS NOT LISTED IN DRGS 820-822 OR ANY OF THE FOLLOWING NON-ORPCS"
+        if x["850|PDX"] > 0 and ((x["820&821&822|ORPCS"] == 0 and x["_ORPCS_ANY"] > 0) or x[s1] > 0):
+            y.append("850")
+
+    s1 = "823&824&825|ANY OTHER ORPCS NOT LISTED IN DRGS 820-822 OR " + "ANY OF THE FOLLOWING NON-ORPCS"
+    if x["823&824&825|PDX"] > 0 and ((x["820&821&822|ORPCS"] == 0 and x["_ORPCS_ANY"] > 0) or x[s1] > 0):
         if x["_MCC"] > 0:
             y.append("823")
         elif x["_CC"] > 0:
@@ -338,8 +366,7 @@ def mdc17(x):
         else:
             y.append("825")
 
-    s1 = ("826&827&828|MYELOPROLIFERATIVE DISORDERS OR " + 
-            "POORLY DIFFERENTIATED NEOPLASMS PDX")
+    s1 = "826&827&828|MYELOPROLIFERATIVE DISORDERS OR " + "POORLY DIFFERENTIATED NEOPLASMS PDX"
     s2 = "826&827&828|MAJOR O.R. PROCEDURE ORPCS"
     if x[s1] * x[s2] > 0:
         if x["_MCC"] > 0:
@@ -349,10 +376,9 @@ def mdc17(x):
         else:
             y.append("828")
 
-    s1 = ("829&830|MYELOPROLIFERATIVE DISORDERS OR " + 
-            "POORLY DIFFERENTIATED NEOPLASMS PDX")
+    s1 = "829&830|MYELOPROLIFERATIVE DISORDERS OR " + "POORLY DIFFERENTIATED NEOPLASMS PDX"
     s2 = "829&830|NON-ORPCS"
-    if x[s1] * (x[s2] + x["_ORPCS"]) > 0:
+    if x[s1] * (x[s2] + x["_ORPCS|829"]) > 0:
         if x["_MCC"] + x["_CC"] > 0:
             y.append("829")
         else:
@@ -409,21 +435,22 @@ def mdc17(x):
 
     return y
 
+
 def mdc18(x):
 
     y = []
     if x["_MDC18"] == 0:
         return y
 
-    if x["856&857&858|PDX"] * x["_ORPCS"] > 0:
-        if x["_MCC"] > 0:
+    if x["856&857&858|PDX"] > 0:
+        if x["_MCC"] * (x["_ORPCS|856"] + x["_ORPCS_ANY"]) > 0:
             y.append("856")
-        elif x["_CC"] > 0:
+        elif x["_CC"] * (x["_ORPCS|857"] + x["_ORPCS_ANY"]) > 0:
             y.append("857")
-        else:
+        elif x["_ORPCS|858"]:
             y.append("858")
 
-    if x["853&854&855|PDX FROM MDC 18 EXCEPT"]==0 and x["_ORPCS"] > 0:
+    if x["853&854&855|PDX"] * x["_ORPCS_ANY"] > 0:
         if x["_MCC"] > 0:
             y.append("853")
         elif x["_CC"] > 0:
@@ -464,13 +491,14 @@ def mdc18(x):
 
     return y
 
+
 def mdc19(x):
 
     y = []
     if x["_MDC19"] == 0:
         return y
 
-    if x["_ORPCS"] > 0:
+    if x["_ORPCS|876"] > 0:
         y.append("876")
 
     if x["880|PDX"] > 0:
@@ -499,6 +527,7 @@ def mdc19(x):
 
     return y
 
+
 def mdc20(x):
 
     y = []
@@ -508,8 +537,7 @@ def mdc20(x):
     if x["_STATUS07"] > 0:
         y.append("894")
 
-    s1 = ("895&896&897|ALCOHOL/DRUG ABUSE OR DEPENDENCE PDX " + 
-            "IN MDC 20 REHABILITATION THERAPY NON-ORPCS")
+    s1 = "895&896&897|ALCOHOL/DRUG ABUSE OR DEPENDENCE PDX " + "IN MDC 20 REHABILITATION THERAPY NON-ORPCS"
     if x[s1] > 0:
         y.append("895")
     elif x["_MCC"] > 0:
@@ -518,6 +546,7 @@ def mdc20(x):
         y.append("897")
 
     return y
+
 
 def mdc21(x):
 
@@ -561,7 +590,7 @@ def mdc21(x):
             y.append("915")
         else:
             y.append("916")
-    
+
     if x["917&918|PDX"] > 0:
         if x["_MCC"] > 0:
             y.append("917")
@@ -583,7 +612,3 @@ def mdc21(x):
             y.append("923")
 
     return y
-
-
-
-

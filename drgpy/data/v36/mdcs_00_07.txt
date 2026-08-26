@@ -54898,9 +54898,6 @@ NON-DRUG-ELUTING STENT
   02734T6 Dilation of Coronary Artery, Four or More Arteries, Bifurcation, with Radioactive Intraluminal Device, Percutaneous Endoscopic Approach
   02734TZ Dilation of Coronary Artery, Four or More Arteries with Radioactive Intraluminal Device, Percutaneous Endoscopic Approach
 
-COMBINATION OF CODES IN THE NEXT FOUR LISTS
-THAT ADD UP TO FOUR OR MORE ARTERIES/STENTS
-SELECT DRG 246 OVER DRG 247 or DRG 248 OVER DRG 249
 ONE STENT
 
   0270346 Dilation of Coronary Artery, One Artery, Bifurcation, with Drug-eluting Intraluminal Device, Percutaneous Approach

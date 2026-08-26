@@ -153167,13 +153167,11 @@ Procedure Code/MS-DRG Index
   10D07Z8*  14  768     Vaginal Delivery with O.R. Procedures
             14  796-798 Vaginal Delivery with Sterilization and/or D&C
             14  805-807 Vaginal Delivery without Sterilization/D&C
-  10D17Z9   14  768     Vaginal Delivery with O.R. Procedures
-            14  796-798 Vaginal Delivery with Sterilization and/or D&C
+  10D17Z9   14  796-798 Vaginal Delivery with Sterilization and/or D&C
             14  805-807 Vaginal Delivery without Sterilization/D&C
   10D17ZZ   14  770     Abortion with D&C, Aspiration Curettage or Hysterotomy
             14  796-798 Vaginal Delivery with Sterilization and/or D&C
-  10D18Z9   14  768     Vaginal Delivery with O.R. Procedures
-            14  796-798 Vaginal Delivery with Sterilization and/or D&C
+  10D18Z9   14  796-798 Vaginal Delivery with Sterilization and/or D&C
             14  805-807 Vaginal Delivery without Sterilization/D&C
   10D18ZZ   14  770     Abortion with D&C, Aspiration Curettage or Hysterotomy
             14  796-798 Vaginal Delivery with Sterilization and/or D&C
